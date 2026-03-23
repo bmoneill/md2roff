@@ -1,12 +1,8 @@
-<h1 align="center">
-  md2roff
-</h1>
-
-<h4 align="center">
-    A markdown to roff (ms or manpage) converter
-</h4>
-
-![CI](https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml/badge.svg)
+<div align="center">
+    <h1><b>md2roff</b></h1>
+    <h4>A markdown to roff (ms or manpage) converter</h4>
+    <a href="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml"><img src="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml/badge.svg" alt="CI"></a>
+</div>
 
 ## Table of Contents
 
