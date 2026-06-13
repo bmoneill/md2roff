@@ -1,6 +1,6 @@
 <div align="center">
     <h1><b>md2roff</b></h1>
-    <h4>A markdown to roff (ms or manpage) converter</h4>
+    <h4>A markdown to roff (ms or manpage) converter for Linux</h4>
     <a href="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml"><img src="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml/badge.svg" alt="CI"></a>
 </div>
 
