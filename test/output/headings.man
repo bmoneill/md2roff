@@ -1,29 +1,10 @@
-
-.TH Heading 1
-
-
+.TH "Heading 1" 1
 Text
-
-
-.SH Heading 2
-
-
+.SH "Heading 2"
 Text
-
-
-.SH Heading 3
-
-
+.SS "Heading 3"
 Text
-
-
-.SH Heading 4
-
-
+.SS "Heading 4"
 Text
-
-
-.SH Heading 5
-
-
+.SS "Heading 5"
 Text

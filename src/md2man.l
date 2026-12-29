@@ -1,9 +1,15 @@
 %{
+#include <getopt.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "util.h"
+
+#ifndef VERSION
+#define VERSION "unknown"
+#endif
 
 typedef enum {
 	PRE_SH1,
@@ -23,7 +29,7 @@ void do_pre(char *, ManTag);
 void do_surround(char *, ManTag);
 int parse_args(int, char **);
 void print_head(void);
-void usage(char *argv0);
+void usage(FILE *, char *);
 %}
 
 %option noyywrap
@@ -106,17 +112,32 @@ void do_surround(char *text, ManTag type) {
 }
 
 int parse_args(int argc, char **argv) {
+	static const struct option options[] = {
+		{"help",    no_argument, NULL, 'h'},
+		{"version", no_argument, NULL, 'V'},
+		{NULL,      0,           NULL, 0}
+	};
+	char *output = NULL;
 	int opt;
-	while ((opt = getopt(argc, argv, "o:t:")) != -1) {
+	while ((opt = getopt_long(argc, argv, "ho:t:", options, NULL)) != -1) {
 		switch (opt) {
-			case 'o': args.output = open_file(argv[optind], "w"); break;
-			case 't': args.title = optarg; break;
-			default: usage(argv[0]); return 0;
+			case 'h': usage(stdout, argv[0]);         exit(EXIT_SUCCESS);
+			case 'V': printf("md2man %s\n", VERSION); exit(EXIT_SUCCESS);
+			case 'o': output = optarg;                break;
+			case 't': args.title = optarg;            break;
+			default: usage(stderr, argv[0]);          return 0;
 		}
 	}
 
+	if (argc - optind > 1) {
+		usage(stderr, argv[0]);
+		return 0;
+	}
 	if (optind < argc) {
 		args.input = open_file(argv[optind], "r");
+	}
+	if (output) {
+		args.output = open_file(output, "w");
 	}
 	return 1;
 }
@@ -127,27 +148,37 @@ void print_head() {
 	}
 }
 
-void usage(char *argv0) {
-	fprintf(stderr, "Usage: %s [-t title] [-o outputfile] [inputfile]\n", argv0);
+void usage(FILE *file, char *argv0) {
+	fprintf(file, "Usage: %s [-h] [--version] [-t title] [-o outputfile] [inputfile]\n", argv0);
 }
 
 int main(int argc, char *argv[]) {
-	yyin = stdin;
+	int status = EXIT_SUCCESS;
+
 	args.input = stdin;
 	args.output = stdout;
 	args.flags = 0;
 
-	if (parse_args(argc, argv)) {
-		print_head();
-		yyin = args.input;
-		yylex();
+	if (!parse_args(argc, argv)) {
+		return EXIT_FAILURE;
 	}
 
+	print_head();
+	yyin = args.input;
+	yylex();
+	yylex_destroy();
+
+	if (ferror(args.input)) {
+		fprintf(stderr, "Error: Can't read the input\n");
+		status = EXIT_FAILURE;
+	}
 	if (args.input != stdin) {
 		fclose(args.input);
 	}
-	if (args.output != stdout) {
-		fclose(args.output);
+	int output_failed = ferror(args.output);
+	if (fclose(args.output) != 0 || output_failed) {
+		fprintf(stderr, "Error: Can't write the output\n");
+		status = EXIT_FAILURE;
 	}
-	return 0;
+	return status;
 }

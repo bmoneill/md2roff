@@ -1,13 +1,10 @@
-
-.TH Text Styles
-
-
-\fIItalicized text\fP
-
-\fBBold text\fP
-
-\fBBold and italic text\fP
-
-\fBBold text\fP
-
-\fBMonospace text\fP
+.TH "Text Styles" 1
+\fIItalicized text\fR
+.PP
+\fBBold text\fR
+.PP
+\f(BIBold and italic text\fR
+.PP
+\fBBold text\fR
+.PP
+\fBMonospace text\fR
