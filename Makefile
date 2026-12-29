@@ -2,11 +2,14 @@ include config.mk
 
 TARGS = md2ms md2man md2roff
 MAN = doc/md2ms.1 doc/md2man.1 doc/md2roff.1
+SRC = src/md2ms.l src/md2man.l src/md2roff.c src/util.c src/util.h
 
 MD2MS_OBJ = src/md2ms_lex.yy.o src/util.o
 MD2MAN_OBJ = src/md2man_lex.yy.o src/util.o
 MD2ROFF_OBJ = src/md2roff.o
 OBJ = src/md2ms_lex.yy.o src/md2man_lex.yy.o src/md2roff.o src/util.o
+
+DIST = md2roff-$(VERSION)
 
 # Needed by the sources, so kept when CFLAGS or CPPFLAGS are overridden
 COMPILE = $(CC) -std=gnu99 -DVERSION='"$(VERSION)"' $(CPPFLAGS) $(CFLAGS)
@@ -41,12 +44,14 @@ clean:
 	rm -f $(TARGS) src/*lex.yy.c src/*.o
 
 dist:
-	mkdir -p dist
-	cp -r doc/ dist/doc
-	cp -r src/ dist/src
-	cp config.mk LICENSE Makefile README.md dist/
-	tar -czf md2roff-$(VERSION).tar.gz -C dist .
-	rm -rf dist/
+	rm -rf $(DIST)
+	mkdir -p $(DIST)/src
+	cp -R doc examples test $(DIST)
+	cp $(SRC) $(DIST)/src
+	cp config.mk LICENSE Makefile README.md $(DIST)
+	echo '$(VERSION)' > $(DIST)/.version
+	COPYFILE_DISABLE=1 tar -czf $(DIST).tar.gz $(DIST)
+	rm -rf $(DIST)
 
 install: all
 	install -d "$(DESTDIR)$(PREFIX)/bin" "$(DESTDIR)$(MANPREFIX)/man1"
