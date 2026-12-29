@@ -1,0 +1,73 @@
+.TH UNTITLED 1
+.IP \(bu 2
+First line of the file
+\&.continued
+.IP \(bu 2
+Star
+.IP \(bu 2
+Plus
+.PP
+Not a part of the list
+.IP 1. 4
+One
+.IP 2) 4
+Two
+.RS 4
+.IP \(bu 2
+Nested
+.RS 2
+.IP \(bu 2
+Deeper
+.IP "" 2
+Paragraph in deeper
+.RE
+.IP "" 2
+Paragraph in nested
+.IP \(bu 2
+Nested again
+.RE
+.IP "" 4
+Paragraph in two
+.RS 8
+.PP
+.nf
+.if t .ft CR
+\&.code
+  in two
+.ft R
+.fi
+.RE
+.IP 10. 5
+Ten
+.PP
+After the list, in the year
+1986. Not a list.
+.IP \(bu 2
+Item
+.RS 6
+.PP
+.nf
+.if t .ft CR
+indented code
+.ft R
+.fi
+.RE
+.RS 2
+.IP \(bu 2
+[ ] Task
+.RE
+.IP \(bu 2
+.RS 2
+.IP \(bu 2
+Two at once
+.RE
+.RS 4
+.PP
+.nf
+.if t .ft CR
+Code after a list
+.ft R
+.fi
+.RE
+.IP \(bu 2
+Last item

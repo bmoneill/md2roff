@@ -1,0 +1,75 @@
+.TH "mytool" 1
+.SH "NAME"
+mytool \- does things
+.SS "Closed heading"
+Text right after a heading
+\&.so secret.txt
+\&'so secret.txt
+.PP
+A line with a hard break
+.br
+and another
+.br
+\&.end
+.SS "a_b = \(dqx\(dq + \-\-long; caf\[u00E9] \(ti1"
+.SS "Level 5"
+.SS "Level 6"
+#not a heading
+.PP
+.ce
+* * *
+.RS 4
+.PP
+.nf
+.if t .ft CR
+\&.so secret.txt
+\(aqso secret.txt
+C:\enew\etemp "quoted" \(ga\-\-flag\(ga
+
+	tab
+.ft R
+.fi
+.RE
+.PP
+Text right after a fence
+.RS 4
+.PP
+.nf
+.if t .ft CR
+\(ga\(ga\(ga
+\(ti\(ti\(ti
+.ft R
+.fi
+.RE
+.RS 4
+.PP
+.nf
+.if t .ft CR
+indented .code
+
+\&.more
+.ft R
+.fi
+.RE
+.RS 4
+.PP
+A quote with \fIemphasis\fR
+continued.
+.IP \(bu 2
+Quoted item
+.RS 4
+.PP
+.nf
+.if t .ft CR
+\&.quoted code
+.ft R
+.fi
+.RE
+.RS 4
+.PP
+Nested quote
+.RE
+.RE
+.PP
+After the quote
+.SH "Second title"
