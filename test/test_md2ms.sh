@@ -88,6 +88,11 @@ test_options() {
         "$(echo Text | "$MD2MS" -b -t Title)"
     check "-n" "$(printf '%s\n.ND ""\n.PP\nText' "$HEAD")" \
         "$(echo Text | "$MD2MS" -n)"
+    for text in '# Title' '* Item' '```' '> Quote' $'\303\251'; do
+        check "byte order mark before $text" "$(printf '%s\nhi\n' "$text" | "$MD2MS")" \
+            "$(printf '\357\273\277%s\nhi\n' "$text" | "$MD2MS")"
+    done
+    check "only a byte order mark" "$HEAD" "$(printf '\357\273\277' | "$MD2MS")"
     check "empty input" "$HEAD" "$("$MD2MS" < /dev/null)"
 }
 
@@ -105,6 +110,13 @@ test_status() {
     done
     check_status "two input files" 1 "$MD2MS" "$TMP_DIR/input.md" "$TMP_DIR/input.md"
     check_status "missing input file" 1 "$MD2MS" "$TMP_DIR/missing.md"
+
+    echo "Keep" > "$TMP_DIR/keep.ms"
+    check_status "-o with a missing input file" 1 "$MD2MS" -o "$TMP_DIR/keep.ms" "$TMP_DIR/missing.md"
+    check "-o with a missing input file keeps the output" "Keep" "$(cat "$TMP_DIR/keep.ms")"
+    check_status "-o with bad usage" 1 "$MD2MS" -o "$TMP_DIR/keep.ms" -x
+    check "-o with bad usage keeps the output" "Keep" "$(cat "$TMP_DIR/keep.ms")"
+
     check_status "unreadable input" 1 "$MD2MS" "$TMP_DIR"
     if [ -c /dev/full ]; then
         check_status "full output device" 1 "$MD2MS" -o /dev/full "$TMP_DIR/input.md"

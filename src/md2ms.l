@@ -430,13 +430,14 @@ int parse_args(int argc, char **argv) {
 		{"version", no_argument, NULL, 'v'},
 		{NULL, 0, NULL, 0}
 	};
+	char *output = NULL;
 	int opt;
 	while ((opt = getopt_long(argc, argv, "a:bhno:t:T", long_options, NULL)) != -1) {
 		switch (opt) {
 			case 'b': args.flags |= FLAG_BREAK_FRONT_PAGE;   break;
 			case 'n': args.flags |= FLAG_NO_DATE_DISPLAY;    break;
 			case 'T': args.flags |= FLAG_FIRST_HEADER_TITLE; break;
-			case 'o': args.output = open_file(optarg, "w");  break;
+			case 'o': output = optarg;                       break;
 			case 't': args.title = optarg;                   break;
 			case 'a': args.author = optarg;                  break;
 			case 'h': usage(stdout, argv[0]);                exit(EXIT_SUCCESS);
@@ -451,6 +452,9 @@ int parse_args(int argc, char **argv) {
 	}
 	if (optind < argc) {
 		args.input = open_file(argv[optind], "r");
+	}
+	if (output) {
+		args.output = open_file(output, "w");
 	}
 	return 1;
 }
@@ -662,8 +666,10 @@ const char *print_utf8(const char *text) {
 	return text + len;
 }
 
-// Read input without control characters, and with a newline at the end
+// Read input without byte order mark and control characters, and with a
+// newline at the end
 int read_input(char *buf, int size) {
+	static bool started = false;
 	static int last = '\n';
 	int c, len = 0;
 	while (len < size && (c = getc(yyin)) != EOF) {
@@ -671,6 +677,11 @@ int read_input(char *buf, int size) {
 			buf[len++] = last = c;
 		}
 	}
+	if (!started && len >= 3 && memcmp(buf, "\xEF\xBB\xBF", 3) == 0) {
+		len -= 3;
+		memmove(buf, &buf[3], len);
+	}
+	started = true;
 	if (len == 0 && last != '\n') {
 		buf[len++] = last = '\n';
 	}
