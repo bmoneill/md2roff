@@ -1,20 +1,33 @@
-.TH MD2MAN 1 "May 2025" "md2roff" "User Commands"
+.TH MD2MAN 1 "December 2026" "md2roff" "User Commands"
 .SH NAME
 md2man \- convert Markdown text to a manpage
 .SH SYNOPSIS
 .B md2man
-[-t title] [-o outputfile] [inputfile]
+[-h] [--version] [-t title] [-o outputfile] [inputfile]
 .SH DESCRIPTION
 md2man converts the Markdown input in the given file to roff using the \fBman\fR
 macros. If no input or output files are given, md2man will use stdin and stdout,
 respectively.
+Markdown that is not supported, such as tables and HTML, is printed as it is.
 .SH USAGE
 .TP
 .B -t title
-Set the document header (.TH tag).
+Set the document header (.TH tag). The title is followed by the section and
+optionally the date, source and manual name, for example
+\fB-t \(aqMYMANPAGE 1 "May 2025" "mymanpage" "User Commands"\(aq\fR. By default, a level
+1 heading at the start of the input is used as the title, and the section is 1.
 .TP
 .B -o outputfile
 Set the output file.
+.TP
+.B -h, --help
+Display the usage.
+.TP
+.B --version
+Display the version.
+.SH EXIT STATUS
+md2man exits with 0 on success, and with 1 if the options are wrong or a file
+can't be read or written.
 .SH AUTHOR
 Written by Ben O'Neill <ben@oneill.sh>.
 .SH BUGS

@@ -1,9 +1,12 @@
-.TH MD2ROFF 1 "May 2025" "md2roff" "User Commands"
+.TH MD2ROFF 1 "December 2026" "md2roff" "User Commands"
 .SH NAME
 md2roff \- convert Markdown text to roff
 .SH SYNOPSIS
-.B md2man
-format [options]
+.B md2roff
+-ms|-man [options] [inputfile]
+.br
+.B md2roff
+-h|--help|--version
 .SH DESCRIPTION
 \fBmd2roff\fR is a wrapper for \fBmd2man\fR and \fBmd2ms\fR. Arguments passed
 to \fBmd2roff\fR beyond the format argument are sent to the corresponding
@@ -15,6 +18,15 @@ Convert to roff ms macros (see \fBmd2ms(1)\fR for options)
 .TP
 .B -man
 Convert to roff man macros (see \fBmd2man(1)\fR for options)
+.TP
+.B -h, --help
+Display the usage.
+.TP
+.B --version
+Display the version.
+.SH EXIT STATUS
+md2roff exits with the status of the translator, or with 1 if the format is
+wrong or the translator can't be executed.
 .SH AUTHOR
 Written by Ben O'Neill <ben@oneill.sh>.
 .SH BUGS
