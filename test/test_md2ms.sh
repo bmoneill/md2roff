@@ -117,6 +117,18 @@ test_status() {
     check_status "-o with bad usage" 1 "$MD2MS" -o "$TMP_DIR/keep.ms" -x
     check "-o with bad usage keeps the output" "Keep" "$(cat "$TMP_DIR/keep.ms")"
 
+    cp "$TMP_DIR/input.md" "$TMP_DIR/same.md"
+    ln -s same.md "$TMP_DIR/link.md"
+    for output in same.md link.md; do
+        check_status "-o $output with the same input" 1 "$MD2MS" -o "$TMP_DIR/$output" "$TMP_DIR/same.md"
+        check_file "-o $output keeps the input" "$TMP_DIR/input.md" "$TMP_DIR/same.md"
+    done
+    "$MD2MS" -o "$TMP_DIR/same.md" < "$TMP_DIR/same.md" 2> /dev/null
+    check "-o with the same file on stdin" 1 "$?"
+    check_file "-o keeps the file on stdin" "$TMP_DIR/input.md" "$TMP_DIR/same.md"
+    check_status "-o with an existing file" 0 "$MD2MS" -o "$TMP_DIR/keep.ms" "$TMP_DIR/input.md"
+    check_status "-o with the same device" 0 "$MD2MS" -o /dev/null /dev/null
+
     check_status "unreadable input" 1 "$MD2MS" "$TMP_DIR"
     if [ -c /dev/full ]; then
         check_status "full output device" 1 "$MD2MS" -o /dev/full "$TMP_DIR/input.md"

@@ -15,6 +15,7 @@ typedef struct {
 } MD2RoffArgs;
 
 FILE *open_file(const char *, const char *);
+FILE *open_output(const char *, FILE *);
 char *strip_surround(char *, int);
 char *strip_whitespace(char *);
 
