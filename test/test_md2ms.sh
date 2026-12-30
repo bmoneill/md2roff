@@ -84,6 +84,11 @@ test_options() {
         "$("$MD2MS" -T -t Title "$input")"
     check "-T with two headings" "$(printf '%s\n.TL\nOne\n.NH 1\nTwo\n.NH 1\nThree' "$HEAD")" \
         "$(printf '# One\n# Two\n# Three\n' | "$MD2MS" -T)"
+    check "-T with text before the heading" \
+        "$(printf '%s\n.TL\nTitle\n.AU\nMe\n.PP\nBefore\n.NH 1\nSub\n.PP\nAfter' "$HEAD")" \
+        "$(printf 'Before\n## Sub\n# Title\nAfter\n' | "$MD2MS" -T -a Me)"
+    check "-T without a heading" "$(printf '%s\n.PP\nText' "$HEAD")" \
+        "$(echo Text | "$MD2MS" -T)"
     check "-b" "$(printf '%s\n.RP no\n.TL\nTitle\n.PP\nText' "$HEAD")" \
         "$(echo Text | "$MD2MS" -b -t Title)"
     check "-n" "$(printf '%s\n.ND ""\n.PP\nText' "$HEAD")" \
@@ -163,6 +168,8 @@ test_groff() {
     fi
 
     "$MD2MS" -bnT -a Me "$TEST_DIR/links.md" > "$TMP_DIR/title.ms"
+    printf 'See [a](http://example.com/a)\n\n## Sub\n\n# Title [b](http://example.com/b)\n\n[c](http://example.com/c)\n' |
+        "$MD2MS" -bnT -a Me > "$TMP_DIR/late.ms"
     for device in pdf ps utf8; do
         if ! has_device "$device"; then
             echo "Skipping groff -T$device tests: groff can't use -ms with this device"
@@ -173,6 +180,7 @@ test_groff() {
             check_warnings "$f" "$device" "$TMP_DIR/out.ms"
         done
         check_warnings "title page" "$device" "$TMP_DIR/title.ms"
+        check_warnings "title after text" "$device" "$TMP_DIR/late.ms"
     done
 
     "$MD2MS" "$TEST_DIR/links.md" > "$TMP_DIR/links.ms"

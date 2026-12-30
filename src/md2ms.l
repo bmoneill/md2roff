@@ -57,6 +57,7 @@ void end_code(void);
 void end_line(void);
 void end_lists(int);
 void end_quote(void);
+void hold_output(void);
 int indent_width(const char *);
 int parse_args(int, char **);
 void print_author(void);
@@ -70,6 +71,7 @@ void print_text(const char *, bool);
 void print_url(const char *);
 const char *print_utf8(const char *);
 int read_input(char *, int);
+void release_output(void);
 void set_font(int);
 void trim_end(char *);
 void usage(FILE *, char *);
@@ -81,6 +83,8 @@ bool at_line_start = true;  // Nothing is printed on the current output line yet
 bool in_argument = false;   // Printing a quoted macro argument
 bool need_para = false;     // The next text starts a new paragraph
 int font = 0;
+bool link_macro_defined = false;
+FILE *held_output = NULL;   // The output while text is held back until the title
 
 // Input state
 char last_char = '\0';
@@ -252,8 +256,6 @@ void do_fence(char *text) {
 }
 
 void do_link(char *text, const char *affix) {
-	static bool macro_defined = false;
-
 	char *text_start = strchr(text, '[') + 1;
 	char *text_end = text_start;
 	for (int depth = 0; depth > 0 || *text_end != ']'; text_end++) {
@@ -295,7 +297,7 @@ void do_link(char *text, const char *affix) {
 	if (!at_line_start) {
 		PRINT_OUTPUT("\\c\n");
 	}
-	if (!macro_defined) {
+	if (!link_macro_defined) {
 		// Only the pdf device has pdfhref, print the URL on the others
 		PRINT_OUTPUT(".de MDLINK\n"
 			".ie d pdfhref .pdfhref W -D \"\\\\$1\" -A \"\\\\$3\" -- \"\\\\$2\"\n"
@@ -304,7 +306,7 @@ void do_link(char *text, const char *affix) {
 			".el \\&\\\\$2 (\\\\$1)\\\\$3\n"
 			".\\}\n"
 			"..\n");
-		macro_defined = true;
+		link_macro_defined = true;
 	}
 	PRINT_OUTPUT(".MDLINK \"");
 	print_url(url_start);
@@ -416,6 +418,16 @@ void end_quote(void) {
 	need_para = true;
 }
 
+// Hold back all output, so that a title can be printed before it
+void hold_output(void) {
+	held_output = args.output;
+	args.output = tmpfile();
+	if (!args.output) {
+		fprintf(stderr, "Error: Can't create a temporary file\n");
+		exit(EXIT_FAILURE);
+	}
+}
+
 int indent_width(const char *text) {
 	int width = 0;
 	for (; *text == ' ' || *text == '\t'; text++) {
@@ -524,7 +536,12 @@ void print_heading(char *text, int level) {
 	}
 
 	bool is_title = level == 1 && args.flags & FLAG_FIRST_HEADER_TITLE && !args.title && !first_header_parsed;
+	FILE *held_text = args.output;
+	bool held_macro = link_macro_defined;
 	if (is_title) {
+		// The title can't use a macro from the text that is printed after it
+		args.output = held_output;
+		link_macro_defined = false;
 		PRINT_OUTPUT(".TL\n");
 		first_header_parsed = true;
 	} else {
@@ -541,6 +558,9 @@ void print_heading(char *text, int level) {
 	end_line();
 	if (is_title) {
 		print_author();
+		args.output = held_text;
+		link_macro_defined |= held_macro;
+		release_output();
 	}
 	need_para = true;
 }
@@ -688,6 +708,23 @@ int read_input(char *buf, int size) {
 	return len;
 }
 
+// Print the text that was held back and stop holding back output
+void release_output(void) {
+	FILE *text = args.output;
+	int c;
+	rewind(text);
+	while ((c = getc(text)) != EOF) {
+		putc(c, held_output);
+	}
+	if (ferror(text)) {
+		fprintf(stderr, "Error: Can't read or write a temporary file\n");
+		exit(EXIT_FAILURE);
+	}
+	fclose(text);
+	args.output = held_output;
+	held_output = NULL;
+}
+
 void set_font(int style) {
 	font = style;
 	switch (style) {
@@ -721,6 +758,9 @@ int main(int argc, char *argv[]) {
 	}
 
 	print_head();
+	if (args.flags & FLAG_FIRST_HEADER_TITLE && !args.title) {
+		hold_output();
+	}
 	yyin = args.input;
 	yylex();
 	if (YY_START == CODEBLOCK) {
@@ -731,6 +771,9 @@ int main(int argc, char *argv[]) {
 		end_quote();
 	}
 	end_line();
+	if (held_output) {
+		release_output();
+	}
 	if (args.author && !args.title && args.flags & FLAG_FIRST_HEADER_TITLE && !first_header_parsed) {
 		fprintf(stderr, "Warning: No heading found for the title, the author is not printed\n");
 	}
