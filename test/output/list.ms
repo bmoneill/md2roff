@@ -1,29 +1,19 @@
-.fp 8 CW
-
+.if !F CR .ftr CR R
 .NH 1
 Lists
-
-.PP
-
 .NH 2
 Bullet list
-
-.PP
-.IP \(bu 
+.IP \(bu
 List item 1
-.IP \(bu 
+.IP \(bu
 List item 2
-.IP \(bu 
+.IP \(bu
 List item 3
-.PP
-
 .NH 2
 Dash list
-
-.PP
-.IP - 
+.IP -
 List item 1
-.IP - 
+.IP -
 List item 2
-.IP - 
+.IP -
 List item 3
