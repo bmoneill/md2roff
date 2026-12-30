@@ -1,11 +1,18 @@
-.RS
-.ft CR
+.TH UNTITLED 1
+.RS 4
 .nf
-.eo
+.if t .ft CR
 Codeblock 1
 Another line
-
-.ec
-.fi
 .ft R
+.fi
+.RE
+.RS 4
+.PP
+.nf
+.if t .ft CR
+Codeblock 2
+Another line
+.ft R
+.fi
 .RE

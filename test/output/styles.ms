@@ -1,15 +1,13 @@
-.fp 8 CW
-
+.if !F CR .ftr CR R
 .NH 1
 Text Styles
-
 .PP
 \fIItalicized text\fR
 .PP
 \fBBold text\fR
 .PP
-\fB\fIBold and italic text\fR
+\f(BIBold and italic text\fR
 .PP
 \fBBold text\fR
 .PP
-\fCMonospace text\fR
+\f(CRMonospace text\fR

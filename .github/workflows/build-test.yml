@@ -11,12 +11,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flex groff
       - name: make
         run: make
       - name: Set environment variables
         run: |
           echo "MD2MS=$(pwd)/md2ms" >> $GITHUB_ENV
           echo "MD2MAN=$(pwd)/md2man" >> $GITHUB_ENV
+          echo "MD2ROFF=$(pwd)/md2roff" >> $GITHUB_ENV
       - name: test
         run: ./test/test.sh
+      - name: test with sanitizers
+        run: |
+          make clean
+          make CFLAGS="$SANITIZE" LDFLAGS="$SANITIZE"
+          ./test/test.sh
+        env:
+          SANITIZE: -g -fsanitize=address,undefined -fno-sanitize-recover=all

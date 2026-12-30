@@ -1,0 +1,15 @@
+.TH "Links here <https://example.org/a>" 1
+a <https://\:example.org/\:a> and c <https://\:example.org/\:c_d_e> done
+See the site <https://\:example.org>
+Overview, same and \fBbold\fR text <https://\:example.org/\:x_(y)>.
+.IP \(bu 2
+item <https://\:example.org/\:item>
+.IP \(bu 2
+text LICENSE
+.SH "The link <https://\:example.org> \(dqheading\(dq"
+wrapped
+link <https://\:example.org> <https://\:example.org/\:a_b_c> https://\:example.org/\:a_b_c.
+<https://\:example.org/\:empty> empty spaces <my file.txt>
+CI <badge.svg> <https://\:example.org/\:ci> \fIemphasis <a_b*c>\fR
+.PP
+[not a link] [reference][ref] (nor this) [open](https://\:example.org

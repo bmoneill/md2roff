@@ -1,0 +1,22 @@
+.TH UNTITLED 1
+\fIfirst\fR \fBa\fR middle \fBb\fR and \f(BIboth\fR and \f(BIboth\fR
+.PP
+snake_case_words, a * b * c, 2 ** 3, *.c and \fIitalic\fR \fBbold\fR (\fIx\fR) _not_this __or__this
+.PP
+\fBbold \f(BInested\fB text\fR \fIitalic \f(BInested\fI text\fR \fI\f(BIa\fI b\fR \fB\f(BIa\fB b\fR \fBbold code *x*\fR
+.PP
+\fIwrapped
+\&.emphasis\fR and **unclosed \fIpartly\fR and _this
+.PP
+*not
+.IP \(bu 2
+emphasis*
+.PP
+\fBcode\fR \fBa\(gab\fR \fBpadded\fR \fBC:\enew "x" \(aqy\(aq\fR \fBwrapped
+\(aqcode\fR \(gaunclosed
+.PP
+C:\enew\etemp *literal* _x_ \(gatick\(ga # \e \(ti \(ha "q" 'q'
+.PP
+caf\[u00E9] \fBna\[u00EF]ve\fR \fI\[u65E5]\[u672C]\[u8A9E]\fR \[u2014] \[u1F600]
+.PP
+An image <images/\:a.png> text \fIalt\fR <b.png>
