@@ -468,7 +468,7 @@ int parse_args(int argc, char **argv) {
 		args.input = open_file(argv[optind], "r");
 	}
 	if (output) {
-		args.output = open_file(output, "w");
+		args.output = open_output(output, args.input);
 	}
 	return 1;
 }

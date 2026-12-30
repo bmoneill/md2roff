@@ -89,6 +89,11 @@ if cmp "$TMP_DIR/in.md" "$TMP_DIR/copy.md"; then
 else
     fail "-o keeps the input"
 fi
+ln -s in.md "$TMP_DIR/link.md"
+for output in in.md link.md; do
+    check_status "-o $output with the same input" 1 -o "$TMP_DIR/$output" "$TMP_DIR/in.md"
+    check_file "-o $output keeps the input" "$(cat "$TMP_DIR/copy.md")" "$TMP_DIR/in.md"
+done
 "$MD2MAN" -o "$TMP_DIR/out.2" < "$TMP_DIR/in.md"
 check_file "-o with stdin" $'.TH "Title" 1\nText' "$TMP_DIR/out.2"
 check_text "-t" '# Title\n\nText\n\n# Second\n' \
