@@ -1,8 +1,12 @@
-<div align="center">
-    <h1><b>md2roff</b></h1>
-    <h4>A markdown to roff (ms or manpage) converter for Linux</h4>
-    <a href="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml"><img src="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml/badge.svg" alt="CI"></a>
-</div>
+<div align="center"> <!-- gen-examples leaves out lines with .svg -->
+
+# md2roff
+
+**A markdown to roff (ms or manpage) converter for Linux**
+
+<a href="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml"><img src="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml/badge.svg" alt="CI"></a>
+
+</div> <!-- .svg -->
 
 ## Table of Contents
 
@@ -10,9 +14,10 @@
 - [Prerequisites](#prerequisites)
 - [Building](#building)
 - [Usage](#usage)
-  - [md2roff](#md2roff)
+  - [md2roff](#md2roff-1)
   - [md2ms](#md2ms)
   - [md2man](#md2man)
+  - [Markdown support](#markdown-support)
 - [Examples](#examples)
 - [Bugs](#bugs)
 - [License](#license)
@@ -25,16 +30,27 @@ a Markdown file.
 
 ## Prerequisites
 
-- A [lex](https://github.com/westes/flex/).
+- [flex](https://github.com/westes/flex/).
+- A C compiler.
+- GNU make.
+- [groff](https://www.gnu.org/software/groff/) (optional), to convert the output
+  to PostScript or PDF. On Debian and Ubuntu, install the full `groff` package.
 
 ## Building
 
-md2roff only supports building on Linux, but it should be possible to build
-on Windows and Mac with minimal difficulty.
+md2roff is built and tested on Linux. It also builds on Mac, and it should be
+possible to build on Windows with minimal difficulty.
 
 ```shell
 make
 sudo make install
+```
+
+The programs are installed in `/usr/local` by default. Set `PREFIX` to use another
+directory:
+
+```shell
+make install PREFIX="$HOME/.local"
 ```
 
 ## Usage
@@ -46,8 +62,14 @@ Arguments for `md2ms` and `md2man` may be added as well. Input and output files
 are `stdin` and `stdout` by default.
 
 ```shell
-md2roff [-ms|-man] [-t title] [-o outputfile] [args...] [inputfile]
+md2roff -ms|-man [-t title] [-o outputfile] [args...] [inputfile]
 ```
+
+- `-h`, `--help`: Display the usage.
+- `--version`: Display the version.
+
+Use these options after `-ms` or `-man` to get the usage or version of `md2ms` or
+`md2man`. All three programs exit with 0 on success and 1 on errors.
 
 > [!NOTE]
 > `md2ms` and `md2man` must be in your `PATH` for the wrapper to
@@ -56,24 +78,55 @@ md2roff [-ms|-man] [-t title] [-o outputfile] [args...] [inputfile]
 ### md2ms
 
 ```shell
-md2ms [-bnT] [-t title] [-a author] [-o outputfile] [inputfile]
+md2ms [-bhnT] [-t title] [-a author] [-o outputfile] [inputfile]
 ```
 
-- `-b`: Disable page break between the title page and contents.
-- `-n`: Disable display of the current date.
-- `-T`: Use the first heading (`#`) as the document title.
+- `-b`: Put the title and author on a separate title page. This needs a title (`-t` or `-T`).
+- `-n`: Disable display of the current date on the title page.
+- `-T`: Use the first heading (`#`) as the document title, unless `-t` is given.
 - `-t title`: Set the document title.
 - `-a author`: Set the document author.
 - `-o outputfile`: Set the output file.
+- `-h`, `--help`: Display the usage.
+- `--version`: Display the version.
 
 ### md2man
 
 ```shell
-md2man [-t title] [-o outputfile] [inputfile]
+md2man [-h] [--version] [-t title] [-o outputfile] [inputfile]
 ```
 
-- `-t title`: Add custom title header (`.TH`)
+- `-t title`: Add custom title header (`.TH`). The title is followed by the section
+  and optionally the date, source and manual name, see [Examples](#examples).
 - `-o outputfile`: Set the output file.
+- `-h`, `--help`: Display the usage.
+- `--version`: Display the version.
+
+### Markdown support
+
+`md2ms` and `md2man` support:
+
+- Headings (`#` to `######`)
+- Bold, italic and inline code
+- Code blocks between lines of three or more backticks or tildes
+- Bullet lists, numbered lists and nested lists
+- Block quotes
+- Links and images (images are converted to links)
+- Horizontal rules
+- Line breaks (two spaces or a backslash at the end of a line)
+- Backslash escapes
+
+There are a few differences:
+
+- `md2ms` numbers the headings. `md2man` uses a `#` heading at the start of the file
+  as the title of the manpage, unless `-t` is given.
+- Links made by `md2ms` can be clicked in PDFs. In other formats and in manpages, the
+  URL is printed after the text.
+- Only `md2man` supports indented code blocks and nested block quotes.
+
+Links to headings are converted to plain text. Tables, HTML, reference links,
+footnotes, strikethrough, task lists, GitHub alerts and underlined headings are
+not supported, and are printed as they are.
 
 ### Examples
 
@@ -88,7 +141,8 @@ md2roff -ms -t "My File" mymarkdown.md | groff -ms -Tps >myps.ps
 md2roff -ms -t "My File" mymarkdown.md | groff -ms -Tpdf >mypdf.pdf
 
 # Convert to manpage
-md2roff -man -t 'MYMANPAGE 1 "May 2025" "mymanpage" "User Commands"' mymarkdown.md >mymanpage.1
+md2roff -man -t 'MYMANPAGE 1 "May 2025" "mymanpage" "User Commands"' \
+    mymarkdown.md >mymanpage.1
 ```
 
 ## Bugs
