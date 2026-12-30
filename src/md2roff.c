@@ -7,30 +7,50 @@
  * This work is released under the terms of the MIT License. See
  * LICENSE.
  */
+#include <errno.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+#ifndef VERSION
+#define VERSION "unknown"
+#endif
 
 #define MD2MS "md2roff -ms"
 #define MD2MAN "md2roff -man"
 
-int main(int argc, char *argv[]) {
-	if (argc > 1) {
-	    if (!strcmp(argv[1], "-ms")) {
-	        argv[1] = (char *) malloc(strlen(MD2MS));
-			strcpy(argv[1], MD2MS);
-	        execvp("md2ms", &argv[1]);
-	    } else if (!strcmp(argv[1], "-man")) {
-	        argv[1] = (char *) malloc(strlen(MD2MAN));
-			strcpy(argv[1], MD2MAN);
-	        execvp("md2man", &argv[1]);
-	    }
-	} else {
-        fprintf(stderr, "Usage: %s [-ms|-man] [args]\n", argv[0]);
-        return 1;
-    }
+static void usage(FILE *f, char *argv0) {
+	fprintf(f, "Usage: %s -ms|-man [args]\n", argv0);
+	fprintf(f, "       %s -h|--help|--version\n", argv0);
+}
 
-    fprintf(stderr, "Error: Failed to execute subprocess.\n");
-    return 1;
+int main(int argc, char *argv[]) {
+	char *program;
+
+	if (argc < 2) {
+		usage(stderr, argv[0]);
+		return 1;
+	}
+
+	if (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help")) {
+		usage(stdout, argv[0]);
+		return 0;
+	} else if (!strcmp(argv[1], "--version")) {
+		printf("md2roff %s\n", VERSION);
+		return 0;
+	} else if (!strcmp(argv[1], "-ms")) {
+		program = "md2ms";
+		argv[1] = MD2MS;
+	} else if (!strcmp(argv[1], "-man")) {
+		program = "md2man";
+		argv[1] = MD2MAN;
+	} else {
+		usage(stderr, argv[0]);
+		return 1;
+	}
+
+	// argv[1] becomes argv[0] of the converter, which prints it in its usage
+	execvp(program, &argv[1]);
+	fprintf(stderr, "Error: Can't execute %s: %s\n", program, strerror(errno));
+	return 1;
 }
