@@ -1,0 +1,11 @@
+.TH "Unterminated" 1
+.RS 4
+.nf
+.if t .ft CR
+First line
+  .second line
+
+Last line
+.ft R
+.fi
+.RE
