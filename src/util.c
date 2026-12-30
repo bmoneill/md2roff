@@ -12,12 +12,6 @@ MD2RoffArgs args = {
     .flags = 0
 };
 
-CodeBlock codeblock = {
-    .buffer = {0},
-    .length = 0,
-    .active = false
-};
-
 FILE *open_file(const char *path, const char *flags) {
 	FILE *f;
 	if (!path) {
