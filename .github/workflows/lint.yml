@@ -46,3 +46,15 @@ jobs:
         run: >-
           make CC=${{ matrix.cc }}
           CFLAGS="-pedantic -Wall -Wextra -O2 -Werror -Wno-sign-compare"
+
+  examples:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flex ghostscript groff
+      - name: check that the examples are up to date
+        run: make check-examples

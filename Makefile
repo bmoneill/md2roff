@@ -10,6 +10,7 @@ MD2ROFF_OBJ = src/md2roff.o
 OBJ = src/md2ms_lex.yy.o src/md2man_lex.yy.o src/md2roff.o src/util.o
 
 DIST = md2roff-$(VERSION)
+EXAMPLES_DIR = examples
 
 # Needed by the sources, so kept when CFLAGS or CPPFLAGS are overridden
 COMPILE = $(CC) -std=gnu99 -DVERSION='"$(VERSION)"' $(CPPFLAGS) $(CFLAGS)
@@ -35,10 +36,10 @@ $(OBJ): %.o: %.c src/util.h
 	$(COMPILE) -o $@ -c $<
 
 gen-examples: all
-	sed "/\.svg/d" README.md | ./md2man > examples/README.1
-	sed "/\.svg/d" README.md | ./md2ms -nT > examples/README.ms
-	groff -ms -Tpdf examples/README.ms > examples/README.pdf
-	rm -f examples/README.ms
+	sed "/\.svg/d" README.md | ./md2man > "$(EXAMPLES_DIR)"/README.1
+	sed "/\.svg/d" README.md | ./md2ms -nT > "$(EXAMPLES_DIR)"/README.ms
+	groff -ms -Tpdf "$(EXAMPLES_DIR)"/README.ms > "$(EXAMPLES_DIR)"/README.pdf
+	rm -f "$(EXAMPLES_DIR)"/README.ms
 
 clean:
 	rm -f $(TARGS) src/*lex.yy.c src/*.o
@@ -61,6 +62,9 @@ install: all
 bench: md2man
 	./bench/bench.sh
 
+check-examples:
+	./test/check-examples.sh
+
 test: all
 	MD2MS="$(CURDIR)/md2ms" MD2MAN="$(CURDIR)/md2man" \
 		MD2ROFF="$(CURDIR)/md2roff" ./test/test.sh
@@ -73,4 +77,4 @@ uninstall:
 		"$(DESTDIR)$(MANPREFIX)/man1/md2ms.1" \
 		"$(DESTDIR)$(MANPREFIX)/man1/md2man.1"
 
-.PHONY: all bench clean dist gen-examples install test uninstall
+.PHONY: all bench check-examples clean dist gen-examples install test uninstall
