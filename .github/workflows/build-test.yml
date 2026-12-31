@@ -15,7 +15,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y flex groff
+          sudo apt-get install -y flex groff mandoc
       - name: make
         run: make
       - name: Set environment variables

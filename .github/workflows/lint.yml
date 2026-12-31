@@ -1,0 +1,48 @@
+name: Lint
+
+on:
+  push:
+    branches: ["main", "testing"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cppcheck flex mandoc shellcheck
+      - name: shellcheck
+        run: shellcheck --severity=warning test/*.sh
+      - name: cppcheck
+        run: |
+          cppcheck --std=c99 --enable=warning,performance,portability \
+            --error-exitcode=1 --suppress=missingIncludeSystem src/*.c
+      - name: man pages
+        run: mandoc -Tlint -Werror doc/*.1
+
+  warnings:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flex
+      # The code that flex generates compares signed and unsigned integers
+      - name: make with warnings as errors
+        run: >-
+          make CC=${{ matrix.cc }}
+          CFLAGS="-pedantic -Wall -Wextra -O2 -Werror -Wno-sign-compare"
