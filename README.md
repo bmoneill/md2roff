@@ -5,6 +5,7 @@
 **A markdown to roff (ms or manpage) converter for Linux**
 
 <a href="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml"><img src="https://github.com/bmoneill/md2roff/actions/workflows/build-test.yml/badge.svg" alt="CI"></a>
+<a href="https://coveralls.io/github/bmoneill/md2roff?branch=main"><img src="https://coveralls.io/repos/github/bmoneill/md2roff/badge.svg?branch=main" alt="Coverage Status"></a>
 
 </div> <!-- .svg -->
 
