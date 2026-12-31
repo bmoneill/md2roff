@@ -15,7 +15,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y flex groff mandoc
+          sudo apt-get install -y flex groff lcov mandoc
       - name: make
         run: make
       - name: Set environment variables
@@ -32,3 +32,15 @@ jobs:
           ./test/test.sh
         env:
           SANITIZE: -g -fsanitize=address,undefined -fno-sanitize-recover=all
+      - name: test with coverage
+        run: |
+          make clean
+          make CFLAGS="-g -O0 --coverage" LDFLAGS=--coverage
+          ./test/test.sh
+          lcov --capture --directory src --output-file lcov.info
+          # Count the .l sources, not the C that flex generates from them
+          lcov --remove lcov.info '*.yy.c' --output-file lcov.info
+      - name: upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          file: lcov.info
