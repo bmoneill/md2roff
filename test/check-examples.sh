@@ -11,10 +11,14 @@ make gen-examples EXAMPLES_DIR="$tmp" || exit 1
 
 # A PDF holds timestamps and the groff version, so only compare its text.
 # Spacing, hyphens and page numbers are ignored, as they depend on where
-# groff breaks lines and pages.
+# groff breaks lines and pages. Ligatures are spelled out, as only some
+# versions keep them as single characters.
 pdf_text() {
 	gs -q -dNOPAUSE -dBATCH -sDEVICE=txtwrite -o "$2.raw" "$1" || exit 1
-	sed '/^ *-[0-9 ]*- *$/d' "$2.raw" | tr -d ' \t\r\n\f-' > "$2"
+	sed -e '/^ *-[0-9 ]*- *$/d' \
+		-e 's/ﬀ/ff/g' -e 's/ﬁ/fi/g' -e 's/ﬂ/fl/g' \
+		-e 's/ﬃ/ffi/g' -e 's/ﬄ/ffl/g' "$2.raw" |
+		tr -d ' \t\r\n\f-' > "$2"
 }
 
 status=0
