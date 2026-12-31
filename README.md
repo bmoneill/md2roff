@@ -20,6 +20,7 @@
   - [md2man](#md2man)
   - [Markdown support](#markdown-support)
 - [Examples](#examples)
+- [Benchmarks](#benchmarks)
 - [Bugs](#bugs)
 - [License](#license)
 
@@ -144,6 +145,38 @@ md2roff -ms -t "My File" mymarkdown.md | groff -ms -Tpdf >mypdf.pdf
 # Convert to manpage
 md2roff -man -t 'MYMANPAGE 1 "May 2025" "mymanpage" "User Commands"' \
     mymarkdown.md >mymanpage.1
+```
+
+## Benchmarks
+
+`md2man` compared with [pandoc](https://pandoc.org/) 3.15 (`pandoc -t man`) and
+[lowdown](https://kristaps.bsd.lv/lowdown/) 3.2.1 (`lowdown -t man`) on an Apple
+A18 Pro running macOS:
+
+```
+                        md2man    lowdown    pandoc
+Binary size            312 KiB    452 KiB   288 MiB
+Time, 5 KiB input       1.5 ms     1.8 ms     27 ms
+Time, 1.1 MiB input      49 ms      51 ms    654 ms
+```
+
+`md2man` and `lowdown` are about as fast as each other, as the differences
+between them are within the noise. `pandoc` takes 13 to 18 times as long as
+`md2man`.
+
+The times are the means of at least 50 runs. The small input is this README, and
+the large input is 200 copies of it. pandoc's size includes the GMP library; the
+C libraries and other parts of the operating system are not counted.
+
+The three programs do not do the same work. `pandoc` and `lowdown` support much
+more Markdown, such as tables and footnotes, and `pandoc` converts between many
+other formats too.
+
+To run the benchmarks, install [hyperfine](https://github.com/sharkdp/hyperfine),
+pandoc and lowdown, then run:
+
+```shell
+make bench
 ```
 
 ## Bugs
