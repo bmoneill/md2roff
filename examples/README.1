@@ -22,6 +22,8 @@ Markdown support
 .IP \(bu 2
 Examples
 .IP \(bu 2
+Benchmarks
+.IP \(bu 2
 Bugs
 .IP \(bu 2
 License
@@ -181,6 +183,44 @@ md2roff \-ms \-t "My File" mymarkdown.md | groff \-ms \-Tpdf >mypdf.pdf
 # Convert to manpage
 md2roff \-man \-t \(aqMYMANPAGE 1 "May 2025" "mymanpage" "User Commands"\(aq \e
     mymarkdown.md >mymanpage.1
+.ft R
+.fi
+.RE
+.SH "Benchmarks"
+\fBmd2man\fR compared with pandoc <https://\:pandoc.org/> 3.15 (\fBpandoc \-t man\fR) and
+lowdown <https://\:kristaps.bsd.lv/\:lowdown/> 3.2.1 (\fBlowdown \-t man\fR) on an Apple
+A18 Pro running macOS:
+.RS 4
+.PP
+.nf
+.if t .ft CR
+                        md2man    lowdown    pandoc
+Binary size            312 KiB    452 KiB   288 MiB
+Time, 5 KiB input       1.5 ms     1.8 ms     27 ms
+Time, 1.1 MiB input      49 ms      51 ms    654 ms
+.ft R
+.fi
+.RE
+.PP
+\fBmd2man\fR and \fBlowdown\fR are about as fast as each other, as the differences
+between them are within the noise. \fBpandoc\fR takes 13 to 18 times as long as
+\fBmd2man\fR.
+.PP
+The times are the means of at least 50 runs. The small input is this README, and
+the large input is 200 copies of it. pandoc's size includes the GMP library; the
+C libraries and other parts of the operating system are not counted.
+.PP
+The three programs do not do the same work. \fBpandoc\fR and \fBlowdown\fR support much
+more Markdown, such as tables and footnotes, and \fBpandoc\fR converts between many
+other formats too.
+.PP
+To run the benchmarks, install hyperfine <https://\:github.com/\:sharkdp/\:hyperfine>,
+pandoc and lowdown, then run:
+.RS 4
+.PP
+.nf
+.if t .ft CR
+make bench
 .ft R
 .fi
 .RE

@@ -46,7 +46,7 @@ clean:
 dist:
 	rm -rf $(DIST)
 	mkdir -p $(DIST)/src
-	cp -R doc examples test $(DIST)
+	cp -R bench doc examples test $(DIST)
 	cp $(SRC) $(DIST)/src
 	cp config.mk LICENSE Makefile README.md $(DIST)
 	echo '$(VERSION)' > $(DIST)/.version
@@ -57,6 +57,9 @@ install: all
 	install -d "$(DESTDIR)$(PREFIX)/bin" "$(DESTDIR)$(MANPREFIX)/man1"
 	install -m 755 $(TARGS) "$(DESTDIR)$(PREFIX)/bin"
 	install -m 644 $(MAN) "$(DESTDIR)$(MANPREFIX)/man1"
+
+bench: md2man
+	./bench/bench.sh
 
 test: all
 	MD2MS="$(CURDIR)/md2ms" MD2MAN="$(CURDIR)/md2man" \
@@ -70,4 +73,4 @@ uninstall:
 		"$(DESTDIR)$(MANPREFIX)/man1/md2ms.1" \
 		"$(DESTDIR)$(MANPREFIX)/man1/md2man.1"
 
-.PHONY: all clean dist gen-examples install test uninstall
+.PHONY: all bench clean dist gen-examples install test uninstall
