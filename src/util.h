@@ -16,6 +16,7 @@ typedef struct {
 
 FILE *open_file(const char *, const char *);
 FILE *open_output(const char *, FILE *);
+int print_unicode(const char *);
 char *strip_surround(char *, int);
 char *strip_whitespace(char *);
 

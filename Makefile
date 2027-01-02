@@ -2,12 +2,15 @@ include config.mk
 
 TARGS = md2ms md2man md2roff
 MAN = doc/md2ms.1 doc/md2man.1 doc/md2roff.1
-SRC = src/md2ms.l src/md2man.l src/md2roff.c src/util.c src/util.h
+SRC = src/markdown.l src/output.h src/main.c src/md2ms.c src/md2man.c \
+	src/md2roff.c src/util.c src/util.h
 
-MD2MS_OBJ = src/md2ms_lex.yy.o src/util.o
-MD2MAN_OBJ = src/md2man_lex.yy.o src/util.o
+# md2ms and md2man share the Markdown parser and differ only in their output
+PARSER_OBJ = src/markdown_lex.yy.o src/main.o src/util.o
+MD2MS_OBJ = src/md2ms.o $(PARSER_OBJ)
+MD2MAN_OBJ = src/md2man.o $(PARSER_OBJ)
 MD2ROFF_OBJ = src/md2roff.o
-OBJ = src/md2ms_lex.yy.o src/md2man_lex.yy.o src/md2roff.o src/util.o
+OBJ = src/md2ms.o src/md2man.o src/md2roff.o $(PARSER_OBJ)
 
 DIST = md2roff-$(VERSION)
 EXAMPLES_DIR = examples
@@ -26,13 +29,10 @@ md2man: $(MD2MAN_OBJ)
 md2roff: $(MD2ROFF_OBJ)
 	$(CC) $(LDFLAGS) -o $@ $(MD2ROFF_OBJ) $(LIBS)
 
-src/md2ms_lex.yy.c: src/md2ms.l
-	$(LEX) -o $@ src/md2ms.l
+src/markdown_lex.yy.c: src/markdown.l
+	$(LEX) -o $@ src/markdown.l
 
-src/md2man_lex.yy.c: src/md2man.l
-	$(LEX) -o $@ src/md2man.l
-
-$(OBJ): %.o: %.c src/util.h
+$(OBJ): %.o: %.c src/output.h src/util.h
 	$(COMPILE) -o $@ -c $<
 
 gen-examples: all
