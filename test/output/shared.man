@@ -1,0 +1,42 @@
+.TH "Shared parser" 1
+.RS 4
+.PP
+Quote
+.RS 4
+.PP
+Nested quote
+.RE
+.RE
+.RS 4
+.PP
+Another quote
+.RE
+.IP \(bu 2
+Item
+.RS 6
+.PP
+.nf
+.if t .ft CR
+indented code
+.ft R
+.fi
+.RE
+.PP
+title <http://\:example.com/\:a>, parens <http://\:example.com/\:b>
+and brackets <http://\:example.com/\:c[1]> <span title="*not italic*">
+.PP
+Files *.c and \fBbold\fR text, \[u201C]\fIquoted\fR\[u201D] and \fBtwo  spaces\fR.
+.PP
+Press the \(ga key.
+.RS 4
+.PP
+.nf
+.if t .ft CR
+make
+.ft R
+.fi
+.RE
+.PP
+The last backslash is text\e
+.PP
+The end.

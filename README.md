@@ -106,25 +106,26 @@ md2man [-h] [--version] [-t title] [-o outputfile] [inputfile]
 
 ### Markdown support
 
-`md2ms` and `md2man` support:
+`md2ms` and `md2man` use the same Markdown parser and only differ in the output.
+They support:
 
 - Headings (`#` to `######`)
 - Bold, italic and inline code
-- Code blocks between lines of three or more backticks or tildes
+- Indented code blocks, and code blocks between lines of three or more backticks
+  or tildes
 - Bullet lists, numbered lists and nested lists
-- Block quotes
+- Block quotes and nested block quotes
 - Links and images (images are converted to links)
 - Horizontal rules
 - Line breaks (two spaces or a backslash at the end of a line)
 - Backslash escapes
 
-There are a few differences:
+There are a few differences in the output:
 
 - `md2ms` numbers the headings. `md2man` uses a `#` heading at the start of the file
   as the title of the manpage, unless `-t` is given.
 - Links made by `md2ms` can be clicked in PDFs. In other formats and in manpages, the
   URL is printed after the text.
-- Only `md2man` supports indented code blocks and nested block quotes.
 
 Links to headings are converted to plain text. Tables, HTML, reference links,
 footnotes, strikethrough, task lists, GitHub alerts and underlined headings are
